@@ -1,0 +1,32 @@
+id: weather
+name: {de: Wetter, en: Weather}
+version: 0.1.0
+protocol: 1
+executable: plugin-weather   # built by `make build` (go build .)
+config_schema: schema.json
+translations: i18n
+needs: [location]   # the home's coordinates (Einstellungen) for the weather at home
+ui:
+  pages:   # admin-only; the core serves the script only to users who may see the page
+    - id: weather
+      title: {de: Wetter, en: Weather}
+      icon: "mdi:weather-partly-cloudy"
+      element: weather-page
+      script: ui/weather-page.js
+      min: admin
+    - id: add   # opened inside the "Gerät hinzufügen" dialog, not listed next to the overview
+      title: {de: Ort für das Wetter hinzufügen, en: Add a place for the weather}
+      icon: "mdi:weather-partly-cloudy"
+      element: weather-add-page
+      script: ui/weather-page.js
+      min: admin
+  add_device:   # the entry in the central "Gerät hinzufügen" dialog
+    page: add
+    title: {de: Wetter für einen Ort hinzufügen, en: Add the weather for a place}
+    description: {de: Einen Ort per Namen suchen und auswählen – das Plugin holt Wetter und Vorhersage von Open-Meteo, en: Search a place by name and pick it – the plugin gets the weather and forecast from Open-Meteo}
+    icon: "mdi:weather-partly-cloudy"
+  actions:   # all admin-only: they list, search, add and remove places (the search contacts Open-Meteo)
+    - {id: list, min: admin}
+    - {id: search, min: admin}
+    - {id: add, min: admin}
+    - {id: remove, min: admin}

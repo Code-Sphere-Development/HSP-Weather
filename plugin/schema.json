@@ -1,0 +1,31 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "source": {
+      "type": "string",
+      "enum": ["open_meteo", "dwd"],
+      "default": "open_meteo",
+      "title": "weather.config.source"
+    },
+    "use_home_location": {
+      "type": "boolean",
+      "default": true,
+      "title": "weather.config.use_home_location"
+    },
+    "current_minutes": {
+      "type": "integer",
+      "minimum": 10,
+      "maximum": 120,
+      "default": 15,
+      "title": "weather.config.current_minutes"
+    },
+    "forecast_minutes": {
+      "type": "integer",
+      "minimum": 30,
+      "maximum": 720,
+      "default": 60,
+      "title": "weather.config.forecast_minutes"
+    }
+  }
+}
