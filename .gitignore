@@ -1,0 +1,6 @@
+/plugin/plugin-weather
+/dist/
+/go.work
+/go.work.sum
+/HSP-Weather
+/plugin-weather
