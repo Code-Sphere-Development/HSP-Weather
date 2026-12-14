@@ -14,7 +14,7 @@ import (
 )
 
 // version is the plugin version (plugin/plugin.yaml; a test keeps them equal).
-const version = "0.1.0"
+const version = "0.2.0"
 
 const (
 	forecastURL  = "https://api.open-meteo.com/v1/forecast"

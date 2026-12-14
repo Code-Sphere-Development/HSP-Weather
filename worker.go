@@ -130,6 +130,15 @@ func (w *worker) report(d derived) {
 		}
 		_ = w.out.StateWithReason(id+s.key, pluginsdk.Available, "", map[string]any{"value": num(v)})
 	}
+	for _, t := range sunTimes {
+		v := d.todayText(t.value)
+		if v == "" {
+			_ = w.out.StateWithReason(id+t.key, pluginsdk.Unknown, "", nil)
+			continue
+		}
+		_ = w.out.StateWithReason(id+t.key, pluginsdk.Available, "", map[string]any{"value": v})
+	}
+	_ = w.out.StateWithReason(id+keyIsDay, pluginsdk.Available, "", map[string]any{"on": d.cur.IsDay})
 	if d.fc == nil {
 		_ = w.out.StateWithReason(id+keyRainNow, pluginsdk.Unknown, "", nil)
 		_ = w.out.StateWithReason(id+keyFrost, pluginsdk.Unknown, "", nil)

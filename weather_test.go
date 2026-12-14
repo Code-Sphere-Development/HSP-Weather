@@ -295,11 +295,37 @@ func TestSensorsAndBinarySensors(t *testing.T) {
 			t.Errorf("%s is %s", k, types[k])
 		}
 	}
-	if len(dev.Capabilities) != 14 {
+	if len(dev.Capabilities) != 18 {
 		t.Errorf("%d capabilities", len(dev.Capabilities))
 	}
 	values := map[string]float64{"temperature": 7.4, "apparent_temperature": 4.9, "humidity": 81, "wind_speed": 14.2, "wind_gust": 30.1,
-		"pressure": 1012.3, "precipitation": 0, "uv_index": 1, "rain_probability": 80, "temp_max": 8.1, "temp_min": 2.3}
+		"pressure": 1012.3, "precipitation": 0, "uv_index": 1, "rain_probability": 80, "temp_max": 8.1, "temp_min": 2.3,
+		"wind_direction": 240}
+	if units["wind_direction"] != "°" || types["wind_direction"] != pluginsdk.TypeSensor {
+		t.Errorf("wind_direction: unit %q type %s", units["wind_direction"], types["wind_direction"])
+	}
+	for _, k := range []string{"sunrise", "sunset"} {
+		if types[k] != pluginsdk.TypeSensor || hints[k] != "timestamp" {
+			t.Errorf("%s: type %s hint %q", k, types[k], hints[k])
+		}
+	}
+	if types["is_day"] != pluginsdk.TypeBinarySensor {
+		t.Errorf("is_day is %s", types["is_day"])
+	}
+	if st := s.state(id + "sunrise"); st.avail != pluginsdk.Available || st.reported["value"] != "2026-12-03T08:00:00+01:00" {
+		t.Errorf("sunrise = %+v", st)
+	}
+	if st := s.state(id + "sunset"); st.avail != pluginsdk.Available || st.reported["value"] == nil || st.reported["value"] == "" {
+		t.Errorf("sunset = %+v", st)
+	}
+	if st := s.state(id + "is_day"); st.avail != pluginsdk.Available || st.reported["on"] != true {
+		t.Errorf("is_day = %+v", st)
+	}
+	for _, k := range []string{"weather", "temperature", "rain_soon", "frost_tonight"} { // existing keys stay
+		if _, ok := types[k]; !ok {
+			t.Errorf("key %s is gone", k)
+		}
+	}
 	for k, v := range values {
 		st := s.state(id + k)
 		if st.avail != pluginsdk.Available || st.reported["value"] != v {

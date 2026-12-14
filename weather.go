@@ -12,6 +12,7 @@ const (
 	keyWeather = "weather"
 	keyRainNow = "rain_soon"
 	keyFrost   = "frost_tonight"
+	keyIsDay   = "is_day"
 )
 
 // sensorSpec is one numeric sensor next to the weather capability.
@@ -32,6 +33,32 @@ var sensors = []sensorSpec{
 	{"rain_probability", "%", "", func(d derived) *float64 { return d.today(func(e dailyEntry) *float64 { return e.PrecipProb }) }},
 	{"temp_max", "°C", "temperature", func(d derived) *float64 { return d.today(func(e dailyEntry) *float64 { return e.TempMax }) }},
 	{"temp_min", "°C", "temperature", func(d derived) *float64 { return d.today(func(e dailyEntry) *float64 { return e.TempMin }) }},
+	{"wind_direction", "°", "", func(d derived) *float64 { return d.cur.WindBearing }},
+}
+
+// timeSpec is a point in time of today (sunrise, sunset) as an RFC 3339 text.
+type timeSpec struct {
+	key   string
+	value func(dailyEntry) string
+}
+
+var sunTimes = []timeSpec{
+	{"sunrise", func(e dailyEntry) string { return e.Sunrise }},
+	{"sunset", func(e dailyEntry) string { return e.Sunset }},
+}
+
+// todayText returns a text value of today's daily entry, "" if there is none.
+func (d derived) todayText(f func(dailyEntry) string) string {
+	if d.fc == nil {
+		return ""
+	}
+	date := d.cur.Time.Format("2006-01-02")
+	for _, e := range d.fc.Daily {
+		if e.Date == date {
+			return f(e)
+		}
+	}
+	return ""
 }
 
 // derived is the current weather together with the cached forecast.
@@ -206,7 +233,11 @@ func device(locale, source string, p place, fc *forecast, now time.Time) plugins
 		caps = append(caps, pluginsdk.Capability{ExternalID: id + "/" + s.key, Key: s.key, Name: text(loc, s.key),
 			Type: pluginsdk.TypeSensor, DisplayHint: s.hint, Attributes: attrs})
 	}
-	for _, k := range []string{keyRainNow, keyFrost} {
+	for _, t := range sunTimes {
+		caps = append(caps, pluginsdk.Capability{ExternalID: id + "/" + t.key, Key: t.key, Name: text(loc, t.key),
+			Type: pluginsdk.TypeSensor, DisplayHint: "timestamp", Attributes: map[string]any{}})
+	}
+	for _, k := range []string{keyRainNow, keyFrost, keyIsDay} {
 		caps = append(caps, pluginsdk.Capability{ExternalID: id + "/" + k, Key: k, Name: text(loc, k), Type: pluginsdk.TypeBinarySensor})
 	}
 	return pluginsdk.Device{ExternalID: id, Name: name, Manufacturer: "Open-Meteo", Model: sourceModel(source), Capabilities: caps}
@@ -224,9 +255,12 @@ func deviceID(p place) string { return "weather-" + p.ID }
 // capIDs lists the external capability IDs of a place.
 func capIDs(p place) []string {
 	id := deviceID(p)
-	ids := []string{id + "/" + keyWeather, id + "/" + keyRainNow, id + "/" + keyFrost}
+	ids := []string{id + "/" + keyWeather, id + "/" + keyRainNow, id + "/" + keyFrost, id + "/" + keyIsDay}
 	for _, s := range sensors {
 		ids = append(ids, id+"/"+s.key)
+	}
+	for _, t := range sunTimes {
+		ids = append(ids, id+"/"+t.key)
 	}
 	return ids
 }

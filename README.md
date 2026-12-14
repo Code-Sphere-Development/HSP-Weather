@@ -17,8 +17,9 @@ Je Ort ein Gerät **Wetter** mit:
   `value_labels`, `forecast_daily` (bis 7 Tage), `forecast_hourly` (nächste 24 Stunden), `location_name`, `attribution`. Das ist der
   Vertrag, auf den sich das Wetter-Widget stützt.
 - Einzelne Sensoren für Automationen: Temperatur, gefühlte Temperatur, Luftfeuchte, Wind, Böen, Luftdruck, Niederschlag, UV-Index,
-  Regenwahrscheinlichkeit heute, Höchst- und Tiefsttemperatur heute (Einheiten °C, %, km/h, hPa, mm).
-- Zwei Binärsensoren: **Regen in der nächsten Stunde** (es regnet jetzt oder die nächste Stunde bringt mindestens 0,1 mm) und
+  Regenwahrscheinlichkeit heute, Höchst- und Tiefsttemperatur heute, Windrichtung (Einheiten °C, %, km/h, hPa, mm, °) sowie Sonnenaufgang
+  und Sonnenuntergang heute (Zeitstempel).
+- Drei Binärsensoren: **Tag** (Sonne über dem Horizont), **Regen in der nächsten Stunde** (es regnet jetzt oder die nächste Stunde bringt mindestens 0,1 mm) und
   **Frost heute Nacht** (unter 0 °C in einer noch nicht vergangenen Stunde zwischen 18 und 8 Uhr Ortszeit).
 
 Namen und Zustandstexte folgen der Systemsprache (Deutsch/Englisch). Ist Open-Meteo nicht erreichbar, melden alle Fähigkeiten

@@ -50,7 +50,7 @@ func TestManifest(t *testing.T) {
 			t.Errorf("%s = %q, want %q", k, got[k], v)
 		}
 	}
-	if version != "0.1.0" {
+	if version != "0.2.0" {
 		t.Errorf("version %s", version)
 	}
 	for _, k := range []string{"builtin", "provides"} {

@@ -1,6 +1,6 @@
 id: weather
 name: {de: Wetter, en: Weather}
-version: 0.1.0
+version: 0.2.0
 protocol: 1
 executable: plugin-weather   # built by `make build` (go build .)
 config_schema: schema.json
